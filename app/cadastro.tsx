@@ -72,7 +72,7 @@ export default function CadastroScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior='padding'>
-      <ScrollView contentContainerStyle={styles.contentContainer}>
+      <ScrollView contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
         <StatusBar barStyle="light-content" backgroundColor="#7B1E3A" />
 
         <View style={styles.header}>

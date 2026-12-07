@@ -491,8 +491,10 @@ const estilos = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: Platform.select({
-      ios: 120, 
-      android: 96, 
+      ios: 120,
+      android: 96,
+      // web: altura da barra de abas (70) + margem (20) + folga
+      default: 110,
     }),
   },
   formulario: {

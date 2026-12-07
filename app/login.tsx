@@ -58,7 +58,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
       <StatusBar barStyle="light-content" backgroundColor="#7B1E3A" />
 
       <View style={styles.header}>

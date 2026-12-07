@@ -146,7 +146,7 @@ export function SheetUp(
                     entering={isWeb ? undefined : SlideInDown.springify(100).damping(5)}
                     exiting={isWeb ? undefined : SlideOutDown}>
                     <View style={styles.dragIcon} />
-                    <ScrollView contentContainerStyle={{ paddingBottom: 150 }}>
+                    <ScrollView contentContainerStyle={{ paddingBottom: 150 }} showsVerticalScrollIndicator={false}>
                         <Text style={styles.textDescription}>{description}</Text>
                     </ScrollView>
                 </Animated.View>
