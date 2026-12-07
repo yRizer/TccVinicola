@@ -115,9 +115,11 @@ export default function QRScannerScreen() {
           </View>
         )}
         {/* Moldura por cima da câmera (o CameraView não aceita filhos) */}
-        <View style={styles.scanFrameContainer} pointerEvents="none">
-          <View style={styles.scanFrame} />
-        </View>
+        {hasPermission?.granted && isFocused && (
+          <View style={styles.scanFrameContainer} pointerEvents="none">
+            <View style={styles.scanFrame} />
+          </View>
+        )}
         {/* Na versão web (ex.: computador sem câmera), atalho para ver um item como se o QR tivesse sido lido */}
         {Platform.OS === 'web' && (
           <TouchableOpacity style={styles.demoButton} onPress={() => handleQRCodeScanned('QR009')} activeOpacity={0.8}>
