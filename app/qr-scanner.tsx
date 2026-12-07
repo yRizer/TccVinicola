@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as NavigationBar from 'expo-navigation-bar';
+import { useIsFocused } from '@react-navigation/native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 
@@ -13,6 +14,7 @@ export default function QRScannerScreen() {
   const [flashOn, setFlashOn] = useState(false);
   const [showInstructions, setShowInstructions] = useState(true);
   const qrCodeLock = useRef(false);
+  const isFocused = useIsFocused();
 
   NavigationBar.setVisibilityAsync('hidden')
   NavigationBar.setBehaviorAsync('overlay-swipe')
@@ -48,31 +50,6 @@ export default function QRScannerScreen() {
     router.push({ pathname: '/qr-description', params: { QRCode: data } });
   }
 
-  if (hasPermission === null) {
-    return (
-      <View style={styles.permissionContainer}>
-        <StatusBar barStyle="light-content" backgroundColor="#8B4513" />
-        <Ionicons name="camera" size={60} color="#7B1E3A" />
-        <Text style={styles.permissionText}>Solicitando permissão da câmera...</Text>
-      </View>
-    );
-  }
-
-  if (hasPermission.granted === false) {
-    return (
-      <View style={styles.permissionContainer}>
-        <StatusBar barStyle="light-content" backgroundColor="#8B4513" />
-        <Ionicons name="videocam-off" size={60} color="#7B1E3A" />
-        <Text style={styles.permissionText}>
-          Permissão da câmera negada. Por favor, habilite nas configurações.
-        </Text>
-        <TouchableOpacity style={styles.button} onPress={handleBack}>
-          <Text style={styles.buttonText}>Voltar</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
@@ -102,19 +79,53 @@ export default function QRScannerScreen() {
         </View>
       </SafeAreaView>
 
-      <CameraView
-        style={styles.cameraContainer}
-        enableTorch={flashOn}
-        onBarcodeScanned={({ data }) => {
-          if (data && !qrCodeLock.current) {
-            qrCodeLock.current = true
-            setTimeout(() => handleQRCodeScanned(data), 500)
-          }
-        }}>
-        <View style={styles.scanFrameContainer}>
+      <View style={styles.cameraContainer}>
+        {/* A câmera só abre depois da permissão e com a tela em foco: no navegador, abrir antes da
+            resposta deixava a tela cinza, e a tela continua montada quando outra abre por cima. */}
+        {hasPermission?.granted && isFocused ? (
+          <CameraView
+            style={StyleSheet.absoluteFill}
+            facing="back"
+            enableTorch={flashOn}
+            // na web o leitor só liga com o tipo informado (no nativo o padrão já lê QR)
+            barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+            onBarcodeScanned={({ data }) => {
+              if (data && !qrCodeLock.current) {
+                qrCodeLock.current = true
+                setTimeout(() => handleQRCodeScanned(data), 500)
+              }
+            }} />
+        ) : (
+          <View style={[StyleSheet.absoluteFill, styles.permissionContainer]}>
+            <Ionicons name={hasPermission && !hasPermission.granted ? 'videocam-off' : 'camera'} size={60} color="#D4AF37" />
+            <Text style={styles.permissionText}>
+              {!hasPermission
+                ? 'Solicitando permissão da câmera...'
+                : hasPermission.granted
+                  ? 'Abrindo a câmera...'
+                  : hasPermission.canAskAgain
+                    ? 'Permita o acesso à câmera para ler o QR Code das garrafas e dos pontos da vinícola.'
+                    : 'O acesso à câmera foi bloqueado. Libere nas configurações do navegador ou do aparelho.'}
+            </Text>
+            {hasPermission && !hasPermission.granted && hasPermission.canAskAgain && (
+              <TouchableOpacity style={styles.button} onPress={() => setHasPermission()} activeOpacity={0.8}>
+                <Text style={styles.buttonText}>Permitir câmera</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+        {/* Moldura por cima da câmera (o CameraView não aceita filhos) */}
+        <View style={styles.scanFrameContainer} pointerEvents="none">
           <View style={styles.scanFrame} />
         </View>
-      </CameraView>
+        {/* Na versão web (ex.: computador sem câmera), atalho para ver um item como se o QR tivesse sido lido */}
+        {Platform.OS === 'web' && (
+          <TouchableOpacity style={styles.demoButton} onPress={() => handleQRCodeScanned('QR009')} activeOpacity={0.8}>
+            <Ionicons name="wine" size={18} color="#7B1E3A" />
+            <Text style={styles.demoButtonText}>Sem câmera? Ver a Garrafa Reserva</Text>
+          </TouchableOpacity>
+        )}
+      </View>
 
       {showInstructions && (
         <View style={styles.instructionsContainer}>
@@ -148,18 +159,36 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
   },
   permissionContainer: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#1A1A1A',
     paddingHorizontal: 40,
+    paddingBottom: 140,
   },
   permissionText: {
     textAlign: 'center',
     fontSize: 16,
-    color: '#4A4A4A',
+    lineHeight: 22,
+    color: '#FFFFFF',
     marginTop: 20,
-    marginBottom: 30,
+    marginBottom: 24,
+  },
+  demoButton: {
+    position: 'absolute',
+    bottom: 48,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 999,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+  },
+  demoButtonText: {
+    color: '#7B1E3A',
+    fontWeight: '600',
+    fontSize: 15,
   },
   header: {
     flexDirection: 'row',

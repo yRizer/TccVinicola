@@ -1,6 +1,11 @@
+import { demoFetch } from './demoApi';
+
 // Endereço da API vem do .env (EXPO_PUBLIC_API_URL). No celular, use o IP do computador na rede,
 // por exemplo http://192.168.0.10:3333, porque "localhost" no celular é o próprio celular.
-const BASE_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3333').replace(/\/$/, '');
+// Com EXPO_PUBLIC_API_URL=demo o app usa a API de demonstração que roda nele mesmo (services/demoApi.ts).
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3333';
+export const MODO_DEMO = API_URL === 'demo';
+const BASE_URL = MODO_DEMO ? '' : API_URL.replace(/\/$/, '');
 
 class ApiService {
   private baseURL: string;
@@ -21,13 +26,13 @@ class ApiService {
     };
 
     try {
-      console.log(`Conectando à API: ${url}`);
+      console.log(`Conectando à API: ${MODO_DEMO ? `(demonstração) ${endpoint}` : url}`);
       
       const timeoutPromise = new Promise<never>((_, reject) => {
         setTimeout(() => reject(new Error('Timeout da requisição')), 15000);
       });
       
-      const fetchPromise = fetch(url, defaultOptions);
+      const fetchPromise = MODO_DEMO ? demoFetch(endpoint, defaultOptions) : fetch(url, defaultOptions);
       const response = await Promise.race([fetchPromise, timeoutPromise]);
       
       if (!response.ok) {

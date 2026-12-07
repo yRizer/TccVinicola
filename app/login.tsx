@@ -5,7 +5,8 @@ import { Alert, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpa
 // import AsyncStorage from '@react-native-async-storage/async-storage'; // INSTALE: npx expo install @react-native-async-storage/async-storage
 import * as NavigationBar from 'expo-navigation-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import apiService from '../services/apiService';
+import apiService, { MODO_DEMO } from '../services/apiService';
+import { USUARIO_DEMO } from '../services/demoApi';
 import { setUsuarioAtual } from '../services/session';
 
 export default function LoginScreen() {
@@ -117,6 +118,19 @@ export default function LoginScreen() {
           </TouchableOpacity>
         </View>
 
+        {MODO_DEMO && (
+          <TouchableOpacity
+            style={styles.demoHint}
+            onPress={() => { setEmail(USUARIO_DEMO.email); setPassword(USUARIO_DEMO.senha); }}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="flask-outline" size={18} color="#7B1E3A" />
+            <Text style={styles.demoHintText}>
+              Demonstração: toque para usar a conta {USUARIO_DEMO.email} (senha {USUARIO_DEMO.senha})
+            </Text>
+          </TouchableOpacity>
+        )}
+
         <TouchableOpacity onPress={handleForgotPassword} style={styles.forgotPassword}>
           <Text style={styles.forgotPasswordText}>Esqueceu a senha?</Text>
         </TouchableOpacity>
@@ -148,6 +162,21 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  demoHint: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FFF8DC',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 12,
+  },
+  demoHintText: {
+    flex: 1,
+    fontSize: 13,
+    lineHeight: 18,
+    color: '#4A4A4A',
+  },
   container: {
     flex: 1,
     backgroundColor: '#7B1E3A',

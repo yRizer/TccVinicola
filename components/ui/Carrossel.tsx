@@ -1,20 +1,23 @@
-import React from "react";
+import React, { useRef } from "react";
 import {
     Animated,
+    Dimensions,
     ImageBackground,
     ScrollView,
     Text,
-    useAnimatedValue,
-    useWindowDimensions,
     View
 } from "react-native";
 
-const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-var scrollX = useAnimatedValue(0);
+// Hooks não podem ser chamados fora de componente (e useAnimatedValue não existe no
+// react-native-web, a tela do QR quebrava na web): as medidas vêm do Dimensions e o valor
+// animado é criado dentro do componente e compartilhado com os pontos de navegação.
+const { width: windowWidth, height: windowHeight } = Dimensions.get('window');
+let scrollX = new Animated.Value(0);
 
 
 export function Carrossel({ images, width, height }: CarrosselProps) {
-    scrollX = useAnimatedValue(0)
+    const scrollRef = useRef(new Animated.Value(0));
+    scrollX = scrollRef.current;
 
     return (
         <ScrollView
@@ -29,7 +32,7 @@ export function Carrossel({ images, width, height }: CarrosselProps) {
                         },
                     },
                 },
-            ])}
+            ], { useNativeDriver: false })}
             scrollEventThrottle={1}>
             {images.map((image, imageIndex) => {
                 return (
@@ -45,7 +48,8 @@ export function Carrossel({ images, width, height }: CarrosselProps) {
 }
 
 export function CarrosselImages({ images, width, height, heightPercentage = false }: CarrosselImagesProps) {
-    scrollX = useAnimatedValue(0);
+    const scrollRef = useRef(new Animated.Value(0));
+    scrollX = scrollRef.current;
     if (heightPercentage) {
         height = windowHeight * (height / 100);
     }
@@ -63,7 +67,7 @@ export function CarrosselImages({ images, width, height, heightPercentage = fals
                         },
                     },
                 },
-            ])}
+            ], { useNativeDriver: false })}
             scrollEventThrottle={1}>
             {images.map((source, index) => {
                 return (

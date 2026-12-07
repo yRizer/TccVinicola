@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import React from "react";
-import { Dimensions, StyleSheet, Text, View } from "react-native";
+import React, { useEffect } from "react";
+import { Dimensions, Platform, StyleSheet, Text, View } from "react-native";
 import { Gesture, GestureDetector, ScrollView } from "react-native-gesture-handler";
 import Animated, { runOnJS, SlideInDown, SlideOutDown, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 
@@ -94,13 +94,19 @@ export function SheetUp(
 ) {
     if (Percentage === true) {
         SetPosY = DIMENSIONS.height * (SetPosY / 100);
-        var SheetHeight = DIMENSIONS.height - 150;
-        // console.log(SetPosY, SheetHeight, DIMENSIONS.height);
-    } else {
-        var SheetHeight = DIMENSIONS.height - SetPosY;
     }
+    const SheetHeight = Percentage === true ? DIMENSIONS.height - 150 : DIMENSIONS.height - SetPosY;
 
-    const offset = useSharedValue(0);
+    // Na web o SlideInDown vira uma animação CSS que sobrescreve o translateY da ficha: ela subia
+    // até o topo e depois pulava para a posição certa. Lá a entrada é feita pelo próprio offset.
+    const isWeb = Platform.OS === 'web';
+    const offset = useSharedValue(isWeb ? DIMENSIONS.height : 0);
+
+    useEffect(() => {
+        if (isWeb) {
+            offset.value = withSpring(0, { damping: 18, stiffness: 120 });
+        }
+    }, [isWeb, offset]);
 
     const pan = Gesture.Pan().onChange(function (event) {
         const offsetDelta = event.changeY + offset.value;
@@ -137,8 +143,8 @@ export function SheetUp(
             <GestureDetector gesture={pan}>
                 <Animated.View
                     style={[styles.container, { height: SheetHeight }, translateY]}
-                    entering={SlideInDown.springify(100).damping(5)}
-                    exiting={SlideOutDown}>
+                    entering={isWeb ? undefined : SlideInDown.springify(100).damping(5)}
+                    exiting={isWeb ? undefined : SlideOutDown}>
                     <View style={styles.dragIcon} />
                     <ScrollView contentContainerStyle={{ paddingBottom: 150 }}>
                         <Text style={styles.textDescription}>{description}</Text>

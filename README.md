@@ -212,6 +212,18 @@ EXPO_PUBLIC_API_URL=http://192.168.1.10:3333
 
 # Para produção (Railway)
 # EXPO_PUBLIC_API_URL=https://backend-tcc-production-9d24.up.railway.app
+
+# Sem API nem banco: API de demonstração dentro do próprio app
+# EXPO_PUBLIC_API_URL=demo
+```
+
+**Modo demonstração** (`EXPO_PUBLIC_API_URL=demo`): o app responde às mesmas rotas da API sozinho
+(`services/demoApi.ts`), com os itens de QR Code de `backend/database/init.sql`, e guarda cadastros e
+reservas no navegador. Já vem uma conta pronta (`visitante@vinicola.com` / `vinho123`). É o modo usado
+na versão web que roda no portfólio:
+
+```bash
+EXPO_PUBLIC_API_URL=demo npx expo export --platform web
 ```
 
 **⚠️ IMPORTANTE**: 
